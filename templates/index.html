@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NUMBER GUESSING GAME</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="bg-orb bg-orb-one" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-two" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Gaming Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="site-title">NUMBER GUESSING GAME</h1>
+          <p class="site-subtitle">Test your luck and challenge your mind by guessing the secret number!</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          class="btn btn-ghost btn-icon"
+          aria-pressed="false"
+          aria-label="Mute sound effects"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span id="sound-toggle-label">Sound On</span>
+        </button>
+
+        <button
+          id="reset-game-btn"
+          type="button"
+          class="btn btn-outline-light"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>Reset Game</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Scoreboard Metrics -->
+    <section class="stats-grid" aria-label="Player scoreboard">
+      <article class="stat-card stat-card-highlight">
+        <span class="stat-label">Total Score</span>
+        <strong class="stat-value" id="stat-total-score">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Current Round</span>
+        <strong class="stat-value" id="stat-current-round">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Rounds Played</span>
+        <strong class="stat-value" id="stat-rounds-played">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Rounds Won</span>
+        <strong class="stat-value stat-value-win" id="stat-rounds-won">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Rounds Lost</span>
+        <strong class="stat-value stat-value-loss" id="stat-rounds-lost">0</strong>
+      </article>
+    </section>
+
+    <!-- Global Status Toast / Notification -->
+    <div id="global-banner" class="global-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Main Centered Game Card -->
+    <main class="main-content">
+      <article class="game-card" id="game-card">
+
+        <!-- VIEW 1: HOME / WELCOME SCREEN -->
+        <section id="home-view" class="view-section">
+          <div class="hero-panel">
+            <span class="pill-badge">1 to 100 Challenge &bull; 7 Attempts Max</span>
+            <h2 class="hero-heading">Ready to Crack the Secret Number?</h2>
+            <p class="hero-copy">
+              Test your luck and challenge your mind by guessing the secret number!
+              Guess faster to earn up to <strong>100 points</strong> per round across unlimited rounds.
+            </p>
+            <div class="hero-cta">
+              <button id="start-game-btn" type="button" class="btn btn-primary btn-lg">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span>Start Game</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="scoring-strip" aria-label="Points per attempt">
+            <h3 class="section-mini-title">Scoring System</h3>
+            <div class="scoring-chips">
+              <span class="score-chip">1st: <strong>100 pts</strong></span>
+              <span class="score-chip">2nd: <strong>90 pts</strong></span>
+              <span class="score-chip">3rd: <strong>80 pts</strong></span>
+              <span class="score-chip">4th: <strong>70 pts</strong></span>
+              <span class="score-chip">5th: <strong>60 pts</strong></span>
+              <span class="score-chip">6th: <strong>50 pts</strong></span>
+              <span class="score-chip">7th: <strong>40 pts</strong></span>
+              <span class="score-chip score-chip-miss">Fail: <strong>0 pts</strong></span>
+            </div>
+          </div>
+
+          <section class="how-to-play" aria-labelledby="home-rules-heading">
+            <div class="section-heading-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <h3 id="home-rules-heading">How to Play</h3>
+            </div>
+            <ol class="rules-list">
+              <li>Click <strong>Start Game</strong>.</li>
+              <li>The computer generates a secret number between <strong>1 and 100</strong>.</li>
+              <li>Enter your guessed number.</li>
+              <li>Click <strong>Submit Guess</strong>.</li>
+              <li>Follow the <strong>Too High</strong> or <strong>Too Low</strong> hints.</li>
+              <li>Guess correctly within <strong>7 attempts</strong> to win.</li>
+              <li>Earn points based on how quickly you guess the number.</li>
+              <li>Play multiple rounds and try to achieve the highest score.</li>
+            </ol>
+          </section>
+        </section>
+
+        <!-- VIEW 2: ACTIVE GAMEPLAY -->
+        <section id="play-view" class="view-section" hidden>
+          <div class="round-topbar">
+            <div class="round-badge">
+              <span>Round</span>
+              <strong id="play-round-number">1</strong>
+            </div>
+            <div class="attempts-summary">
+              <span class="attempts-text">
+                Remaining Attempts: <strong id="attempts-remaining">7</strong> / <span id="attempts-max">7</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Remaining Attempts Progress Indicator -->
+          <div class="progress-wrapper" aria-label="Attempts progress">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="7" id="attempts-progressbar">
+              <div class="progress-fill" id="attempts-progress-fill" style="width: 100%;"></div>
+            </div>
+            <div class="attempt-pips" id="attempt-pips" aria-hidden="true"></div>
+          </div>
+
+          <!-- Feedback / Error Message Area -->
+          <div id="feedback-banner" class="feedback-banner feedback-neutral" role="status" aria-live="polite">
+            <span class="feedback-icon" id="feedback-icon" aria-hidden="true"></span>
+            <span class="feedback-text" id="feedback-text">Enter a whole number between 1 and 100 to make your first guess!</span>
+          </div>
+
+          <!-- Guess Submission Form -->
+          <form id="guess-form" class="guess-form" novalidate>
+            <div class="input-group">
+              <label for="guess-input" class="input-label">Your Guess (1–100)</label>
+              <div class="input-row">
+                <input
+                  id="guess-input"
+                  name="guess"
+                  type="text"
+                  inputmode="numeric"
+                  enterkeyhint="done"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="Enter 1 - 100"
+                  aria-describedby="guess-help feedback-banner"
+                  required
+                >
+                <button id="submit-guess-btn" type="submit" class="btn btn-primary">
+                  <span>Submit Guess</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                  </svg>
+                </button>
+              </div>
+              <span id="guess-help" class="input-help">Whole numbers only (1 to 100). Duplicate guesses are not allowed.</span>
+            </div>
+          </form>
+
+          <!-- Hint Controls & Clues -->
+          <div class="hint-panel">
+            <div class="hint-header">
+              <button id="hint-btn" type="button" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18h6"/>
+                  <path d="M10 22h4"/>
+                  <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>
+                </svg>
+                <span id="hint-btn-label">Get Hint (3 left)</span>
+              </button>
+              <span class="hint-caption">Clues help narrow down the secret number without spoiling it.</span>
+            </div>
+            <ul id="hints-list" class="hints-list" aria-live="polite" hidden></ul>
+          </div>
+
+          <!-- Guess History for Current Round -->
+          <section class="guess-history-panel" aria-labelledby="guess-history-heading">
+            <div class="panel-header">
+              <h3 id="guess-history-heading">Guess History</h3>
+              <span class="count-pill" id="guess-count-pill">0 guesses</span>
+            </div>
+            <div id="guess-history-empty" class="empty-state">
+              No guesses yet in this round. Your previous guesses will appear here.
+            </div>
+            <ul id="guess-history-list" class="guess-history-list" hidden></ul>
+          </section>
+        </section>
+
+        <!-- VIEW 3: ROUND RESULT SCREEN -->
+        <section id="result-view" class="view-section" hidden>
+          <div id="result-hero" class="result-hero">
+            <div id="result-icon" class="result-icon" aria-hidden="true"></div>
+            <h2 id="result-title" class="result-title">Congratulations! You Guessed the Correct Number!</h2>
+            <p id="result-subtitle" class="result-subtitle">Round Complete</p>
+          </div>
+
+          <div class="result-metrics">
+            <div class="result-metric-box result-secret-box">
+              <span class="metric-label">Secret Number</span>
+              <strong class="metric-value" id="result-secret-number">42</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="metric-label">Attempts Used</span>
+              <strong class="metric-value" id="result-attempts-used">3 / 7</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="metric-label">Points Earned</span>
+              <strong class="metric-value" id="result-points-earned">+80</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="metric-label">Overall Score</span>
+              <strong class="metric-value" id="result-overall-score">80</strong>
+            </div>
+          </div>
+
+          <section class="guess-history-panel" aria-labelledby="result-history-heading">
+            <div class="panel-header">
+              <h3 id="result-history-heading">Round Guess Summary</h3>
+            </div>
+            <ul id="result-guess-list" class="guess-history-list"></ul>
+          </section>
+
+          <div class="result-actions">
+            <button id="play-again-btn" type="button" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Play Again</span>
+            </button>
+            <button id="result-reset-btn" type="button" class="btn btn-outline">
+              <span>Reset Game</span>
+            </button>
+          </div>
+        </section>
+      </article>
+
+      <!-- Secondary Dashboard Panels: Recent Rounds & Quick Rules -->
+      <div class="secondary-grid">
+        <article class="sub-card" id="recent-rounds-card">
+          <div class="panel-header">
+            <h3>Recent Rounds History</h3>
+            <span class="count-pill" id="recent-rounds-count">0 rounds</span>
+          </div>
+          <div id="recent-rounds-empty" class="empty-state">
+            Complete a round to record your score in the SQLite history log.
+          </div>
+          <div class="table-wrap" id="recent-rounds-table-wrap" hidden>
+            <table class="rounds-table">
+              <thead>
+                <tr>
+                  <th scope="col">Round</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">Number</th>
+                  <th scope="col">Attempts</th>
+                  <th scope="col">Points</th>
+                </tr>
+              </thead>
+              <tbody id="recent-rounds-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="sub-card" id="quick-rules-card">
+          <details class="rules-accordion" id="rules-accordion">
+            <summary>
+              <span>How to Play &amp; Scoring Rules</span>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <ol class="rules-list rules-list-compact">
+              <li>Click Start Game.</li>
+              <li>The computer generates a secret number between 1 and 100.</li>
+              <li>Enter your guessed number.</li>
+              <li>Click Submit Guess.</li>
+              <li>Follow the Too High or Too Low hints.</li>
+              <li>Guess correctly within 7 attempts to win.</li>
+              <li>Earn points based on how quickly you guess the number (100 pts on 1st attempt, -10 pts per extra attempt, 0 pts if lost).</li>
+              <li>Play multiple rounds and try to achieve the highest score.</li>
+            </ol>
+          </details>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Number Guessing Game &bull; Flask + SQLite Powered Dashboard</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
+</body>
+</html>

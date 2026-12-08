@@ -1,0 +1,16 @@
+# Python bytecode & cache
+pycache/
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables & secrets
+.env
+.flask_secret
+
+# SQLite database & Flask instance folder
+*.db
+instance/
